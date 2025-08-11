@@ -1,0 +1,41 @@
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+  OneToMany,
+} from 'typeorm';
+import { User } from '../users/user.entity';
+import { Claim } from '../claims/claim.entity';
+import { Status } from '../statuses/status.entity';
+import { Payment } from '../payments/payment.entity';
+
+@Entity('reviews')
+export class Review {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column('uuid')
+  user_id: string;
+
+  @Column('uuid')
+  claim_id: string;
+
+  @Column('uuid', { nullable: true })
+  status_id: string;
+
+  @Column('text', { nullable: true })
+  description: string;
+
+  @CreateDateColumn({ type: 'timestamptz' })
+  created_at: Date;
+
+  @UpdateDateColumn({ type: 'timestamptz' })
+  updated_at: Date;
+  
+  @OneToMany(() => Payment, (payment) => payment.review)
+  payments: Payment[];
+}
