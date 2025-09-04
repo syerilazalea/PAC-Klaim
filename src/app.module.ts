@@ -13,6 +13,7 @@ import { ReviewsModule } from './reviews/reviews.module';
 import { PaymentsModule } from './payments/payments.module';
 import { ActivityLogsModule } from './activity-logs/activity-logs.module';
 import { ClaimAttachmentsModule } from './claim-attachments/claim-attachments.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -41,7 +42,8 @@ import { ClaimAttachmentsModule } from './claim-attachments/claim-attachments.mo
     ReviewsModule,
     PaymentsModule,
     ActivityLogsModule,
-    ClaimAttachmentsModule
+    ClaimAttachmentsModule,
+    AuthModule
   ],
 })
 export class AppModule {}

@@ -47,12 +47,10 @@ export class Payment {
   @JoinColumn({ name: 'claim_id' })
   claim: Claim;
 
-  // Relasi ManyToOne ke Review (kalau ada)
   @ManyToOne(() => Review, (review) => review.payments)
   @JoinColumn({ name: 'review_id' })
   review: Review;
 
-  // Relasi ManyToOne ke PaymentMethod (kalau ada)
   @ManyToOne(() => PaymentMethod, (paymentMethod) => paymentMethod.payments)
   @JoinColumn({ name: 'payment_method_id' })
   payment_method: PaymentMethod;

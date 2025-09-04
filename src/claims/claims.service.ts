@@ -3,40 +3,37 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Claim } from './claim.entity';
 import { CreateClaimDto } from './dto/create-claim.dto';
-import * as fs from 'fs';
-import * as path from 'path';
-import { ClaimAttachmentsService } from '../claim-attachments/claim-attachments.service'; 
+import { ClaimAttachmentsService } from '../claim-attachments/claim-attachments.service';
+import { ReviewsService } from '../reviews/reviews.service';
+import { CreateReviewDto } from '../reviews/dto/create-review.dto';
 
 @Injectable()
 export class ClaimsService {
   constructor(
     @InjectRepository(Claim)
     private claimsRepository: Repository<Claim>,
+
     private readonly claimAttachmentsService: ClaimAttachmentsService,
+    private readonly reviewsService: ReviewsService,
   ) {}
 
-  findAll(): Promise<Claim[]> {
+  async findAll(): Promise<Claim[]> {
     return this.claimsRepository.find({
-      relations: ['attachments', 'user', 'claim_type', 'payments', 'status'],
+      relations: ['attachments', 'reviews'],
     });
   }
 
-  findOne(id: string) {
+  async findOne(id: string): Promise<Claim> {
     return this.claimsRepository.findOne({
       where: { id },
-      relations: ['attachments', 'user', 'claim_type', 'payments', 'status'],
+      relations: ['attachments', 'reviews'],
     });
   }
 
-
-  create(createClaimDto: CreateClaimDto): Promise<Claim> {
-    const claim = this.claimsRepository.create(createClaimDto);
-    return this.claimsRepository.save(claim);
-  }
-  
   async createMany(
     createClaimDtos: CreateClaimDto[],
     files: Express.Multer.File[],
+    hrUserId: string,
   ): Promise<Claim[]> {
     const claimDto = createClaimDtos[0];
 
@@ -47,7 +44,21 @@ export class ClaimsService {
       await this.claimAttachmentsService.addAttachments(savedClaim, files);
     }
 
+    // otomatis generate review pending
+    const reviewDto: CreateReviewDto = {
+      user_id: hrUserId, // HR default
+      claim_id: savedClaim.id,
+      status_id: null, // pending
+      description: 'Review awal, menunggu keputusan HR',
+    };
+    await this.reviewsService.create(reviewDto);
+
     return [savedClaim];
   }
-}
 
+  // fungsi untuk generate review pending untuk semua claim existing
+  async generatePendingReviewsForExistingClaims(hrUserId: string): Promise<void> {
+    const claims = await this.claimsRepository.find({ relations: ['reviews'] });
+    await this.reviewsService.generatePendingReviewsForExistingClaims(claims, hrUserId);
+  }
+}

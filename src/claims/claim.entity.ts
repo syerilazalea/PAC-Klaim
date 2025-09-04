@@ -1,9 +1,10 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToMany, JoinColumn, ManyToOne } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany, JoinColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
 import { ClaimAttachment } from '../claim-attachments/claim-attachment.entity';
 import { Payment } from '../payments/payment.entity';
 import { User } from '../users/user.entity';
-import { ClaimType } from '../claim_types/claim_type.entity'; 
+import { ClaimType } from '../claim_types/claim_type.entity';
 import { Status } from '../statuses/status.entity';
+import { Review } from '../reviews/review.entity';
 
 @Entity('claims')
 export class Claim {
@@ -34,30 +35,30 @@ export class Claim {
   @Column({ type: 'text', nullable: true })
   description: string;
 
-  @Column({ type: 'timestamptz', default: () => 'now()' })
+  @CreateDateColumn({ type: 'timestamptz' })
   created_at: Date;
 
-  @Column({ type: 'timestamptz', default: () => 'now()' })
+  @UpdateDateColumn({ type: 'timestamptz' })
   updated_at: Date;
 
   @ManyToOne(() => Status)
   @JoinColumn({ name: 'status_id' })
   status: Status;
 
-  @OneToMany(() => Payment, (payment) => payment.claim)
-  payments: Payment[];
-
   @ManyToOne(() => User, (user) => user.claims)
-  @JoinColumn({ name: 'user_id' })  // nama kolom foreign key
+  @JoinColumn({ name: 'user_id' })
   user: User;
 
-  // Tambahkan relasi one-to-many ke ClaimAttachment
-  @OneToMany(() => ClaimAttachment, (attachment) => attachment.claim, {
-    cascade: true,
-  })
+  @ManyToOne(() => ClaimType, (claimType) => claimType.claims)
+  @JoinColumn({ name: 'claim_type_id' })
+  claim_type: ClaimType;
+
+  @OneToMany(() => ClaimAttachment, (attachment) => attachment.claim, { cascade: true })
   attachments: ClaimAttachment[];
 
-  @ManyToOne(() => ClaimType, (claimType) => claimType.claims)
-@JoinColumn({ name: 'claim_type_id' })
-claim_type: ClaimType;
+  @OneToMany(() => Review, (review) => review.claim, { cascade: true })
+  reviews: Review[];
+
+  @OneToMany(() => Payment, (payment) => payment.claim)
+  payments: Payment[];
 }

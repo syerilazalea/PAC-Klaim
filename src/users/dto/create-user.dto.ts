@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsNumber, IsEmail } from 'class-validator';
+import { IsString, IsNotEmpty, IsEmail, Matches, IsIn } from 'class-validator';
 
 export class CreateUserDto {
   @IsNotEmpty()
@@ -6,12 +6,13 @@ export class CreateUserDto {
   name: string;
 
   @IsNotEmpty()
-  @IsNumber()
-  nik: number;
- 
+  @IsString()
+  @Matches(/^\d{16}$/, { message: 'NIK harus 16 digit' })
+  nik: string;
+
   @IsNotEmpty()
-  @IsNumber()
-  phone: number;
+  @IsString()
+  phone: string;
 
   @IsNotEmpty()
   @IsEmail()
@@ -22,6 +23,7 @@ export class CreateUserDto {
   password: string;
 
   @IsNotEmpty()
-  @IsString()
-  role: string;
+@IsString()
+@IsIn(['employee', 'hr', 'finance'])
+role: 'employee' | 'hr' | 'finance';
 }
